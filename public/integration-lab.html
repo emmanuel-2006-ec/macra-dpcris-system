@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Integration Lab (Layer 3) | DPCRIS</title>
+  <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">DPCRIS <span>Layer 3 Bridge Lab</span></div>
+    <nav>
+      <a href="/index.html">Home</a>
+      <a href="/simulator.html">AI / USSD</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>External System Mock Integrations</h2>
+      <p>Test Operator Format A/B, Payment Gateway, MRA Tax, and Idempotent Replay (T16).</p>
+
+      <div class="row" style="margin-bottom:14px;">
+        <button class="btn" id="btn-op-a">Test Operator Format A</button>
+        <button class="btn" id="btn-op-b">Test Operator Format B</button>
+        <button class="btn" id="btn-pay">Test Payment Webhook</button>
+        <button class="btn" id="btn-tax">Test MRA Tax Submit</button>
+        <button class="btn secondary" id="btn-jobs">View Integration Jobs</button>
+      </div>
+
+      <div class="card">
+        <h3>Replay / Idempotency Test (T16 / BAD003)</h3>
+        <div class="row">
+          <input id="replay-id" value="BAD003" placeholder="Idempotency key"/>
+          <button class="btn" id="btn-replay">Replay Payment Twice</button>
+        </div>
+      </div>
+
+      <pre id="lab-output" style="background:#0f172a;color:#e2e8f0;padding:14px;border-radius:10px;overflow:auto;font-size:12px;">Ready...</pre>
+    </section>
+  </main>
+
+  <script>
+    const out = document.getElementById('lab-output');
+    function show(label, data) {
+      out.textContent += `\n\n--- ${label} ---\n` + JSON.stringify(data, null, 2);
+    }
+
+    async function post(url, body) {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      return res.json();
+    }
+
+    document.getElementById('btn-op-a').addEventListener('click', async () => {
+      const d = await post('/api/integration/operator-a/ingest', {
+        consignment_no: 'MWA-' + Date.now().toString().slice(-5),
+        operator_id: 'OP0001',
+        service: 'Standard',
+        status: 'Picked Up'
+      });
+      show('Operator Format A', d);
+    });
+
+    document.getElementById('btn-op-b').addEventListener('click', async () => {
+      const d = await post('/api/integration/operator-b/ingest', {
+        consignment_no: 'MWB-' + Date.now().toString().slice(-5),
+        operator_id: 'OP0002',
+        mass_grams: 2500,
+        service_code: 'EXP',
+        status: 'In Transit'
+      });
+      show('Operator Format B (mass_grams/1000, EXP→Express)', d);
+    });
+
+    document.getElementById('btn-pay').addEventListener('click', async () => {
+      const d = await post('/api/integration/payment/webhook', {
+        operator_id: 'OP0001',
+        assessment_id: 'FA0001',
+        amount_mwk: 250000,
+        idempotency_key: 'PAY-' + Date.now()
+      });
+      show('Payment Gateway Mock', d);
+    });
+
+    document.getElementById('btn-tax').addEventListener('click', async () => {
+      const d = await post('/api/integration/tax/submit', { period: '2026-11' });
+      show('MRA Tax Mock', d);
+    });
+
+    document.getElementById('btn-replay').addEventListener('click', async () => {
+      const key = document.getElementById('replay-id').value.trim() || 'BAD003';
+      const first = await post('/api/integration/payment/webhook', {
+        operator_id: 'OP0002',
+        amount_mwk: 50000,
+        idempotency_key: key
+      });
+      const second = await post('/api/integration/payment/webhook', {
+        operator_id: 'OP0002',
+        amount_mwk: 50000,
+        idempotency_key: key
+      });
+      show('Replay 1st', first);
+      show('Replay 2nd (should show duplicate: true)', second);
+    });
+
+    document.getElementById('btn-jobs').addEventListener('click', async () => {
+      const res = await fetch('/api/integration/jobs');
+      show('Integration Jobs', await res.json());
+    });
+  </script>
+</body>
+</html>
