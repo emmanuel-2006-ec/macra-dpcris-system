@@ -5,23 +5,49 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>Consumer Dashboard | DPCRIS</title>
   <link rel="stylesheet" href="/css/main.css"/>
+  <style>
+    .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin:14px 0; }
+    .stat-card { background:#fff; border:1px solid #cbd5e1; border-radius:10px; padding:12px; }
+    .stat-card .num { font-size:22px; font-weight:700; color:#0b5ed7; }
+    .stat-card .lbl { font-size:12px; color:#475569; text-transform:uppercase; }
+    .table-wrap { overflow-x:auto; }
+    .form-grid { display:grid; gap:10px; max-width:480px; }
+    .tabs { display:flex; gap:8px; flex-wrap:wrap; margin:14px 0; }
+    .tab-btn { background:#e2e8f0; color:#0f172a; border:none; padding:8px 12px; border-radius:8px; cursor:pointer; font-weight:600; font-size:13px; }
+    .tab-btn.active { background:#0b5ed7; color:#fff; }
+  </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">DPCRIS <span>Consumer Portal</span></div>
     <nav>
       <a href="/index.html">Home</a>
+      <a href="/track.html">Track</a>
+      <a href="/simulator.html">USSD / AI Chat</a>
       <button id="logout-btn" class="btn danger">Logout</button>
     </nav>
   </header>
+
   <main class="container">
     <section class="card">
       <h2>Consumer Dashboard</h2>
       <p>Signed in as <strong id="user-name">...</strong> (<span id="user-role"></span>)</p>
-      <p>Step 1 foundation is running. Consumer complaint modules will be added in Step 2.</p>
+      <div id="stats-grid" class="stats-grid">Loading...</div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="file">File New Complaint</button>
+        <button class="tab-btn" data-tab="my">My Complaints & Updates</button>
+        <button class="tab-btn" data-tab="rate">Rate Service</button>
+      </div>
+
+      <div id="tab-content" class="table-wrap">Loading...</div>
     </section>
   </main>
+
   <script src="/js/auth.js"></script>
-  <script>document.addEventListener('DOMContentLoaded', () => initProtectedPage('CONSUMER'));</script>
+  <script src="/js/consumer.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => initProtectedPage('CONSUMER'));
+  </script>
 </body>
 </html>
