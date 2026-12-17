@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>AI Chatbot & USSD/SMS Simulator | DPCRIS</title>
+  <link rel="stylesheet" href="/css/main.css"/>
+  <style>
+    .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; }
+    .chat-box { border:1px solid #cbd5e1; border-radius:10px; padding:12px; min-height:180px; background:#f8fafc; margin-bottom:10px; }
+    .msg-user { background:#0b5ed7; color:#fff; padding:8px 10px; border-radius:8px; margin:6px 0; text-align:right; }
+    .msg-ai { background:#e2e8f0; color:#0f172a; padding:8px 10px; border-radius:8px; margin:6px 0; }
+    .ussd-screen { background:#111827; color:#22c55e; font-family:monospace; padding:14px; border-radius:10px; white-space:pre-wrap; min-height:110px; margin-bottom:10px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">DPCRIS <span>Layer 4 Simulator</span></div>
+    <nav>
+      <a href="/index.html">Home</a>
+      <a href="/track.html">Track</a>
+      <a href="/directory.html">Directory</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="grid2">
+      <!-- AI Chatbot -->
+      <section class="card">
+        <h2>AI Parcel Assistant</h2>
+        <p style="font-size:13px;">Ask: <em>"Track P0001"</em>, <em>"operators"</em>, or <em>"ussd"</em>.</p>
+        <div id="chat-box" class="chat-box">
+          <div class="msg-ai">Hello! I am the DPCRIS AI assistant. Try typing <strong>Track P0001</strong>.</div>
+        </div>
+        <form id="chat-form" class="row">
+          <input id="chat-input" placeholder="Type your question..." required/>
+          <button class="btn" type="submit">Send</button>
+        </form>
+      </section>
+
+      <!-- USSD / SMS Simulator -->
+      <section class="card">
+        <h2>USSD / SMS Simulator (*384*DPCRIS#)</h2>
+        <div id="ussd-screen" class="ussd-screen">Dial *384*DPCRIS# to start...</div>
+        <form id="ussd-form" class="row">
+          <input id="ussd-input" placeholder="Enter option (1, 2, 3, or parcel ID)"/>
+          <button class="btn" type="submit">Send</button>
+          <button class="btn secondary" type="button" id="ussd-reset">Dial *384#</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    let ussdStep = 'MAIN';
+
+    document.getElementById('chat-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const box = document.getElementById('chat-box');
+      const text = input.value.trim();
+      if (!text) return;
+      box.innerHTML += `<div class="msg-user">${text.replace(/</g,'&lt;')}</div>`;
+      input.value = '';
+      try {
+        const res = await fetch('/api/ai/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text })
+        });
+        const data = await res.json();
+        box.innerHTML += `<div class="msg-ai">${String(data.reply || 'No reply').replace(/</g,'&lt;')}</div>`;
+      } catch {
+        box.innerHTML += `<div class="msg-ai">Error contacting AI endpoint.</div>`;
+      }
+      box.scrollTop = box.scrollHeight;
+    });
+
+    async function sendUssd(step, input) {
+      const res = await fetch('/api/ai/ussd', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ step, input })
+      });
+      const data = await res.json();
+      ussdStep = data.step || 'MENU';
+      document.getElementById('ussd-screen').textContent = data.screen || '';
+    }
+
+    document.getElementById('ussd-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('ussd-input');
+      const val = inp.value.trim();
+      inp.value = '';
+      await sendUssd(ussdStep, val);
+    });
+
+    document.getElementById('ussd-reset').addEventListener('click', () => {
+      ussdStep = 'MAIN';
+      sendUssd('MAIN', '');
+    });
+
+    // Auto dial on load
+    sendUssd('MAIN', '');
+  </script>
+</body>
+</html>
