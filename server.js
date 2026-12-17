@@ -7,6 +7,8 @@ const authRoutes = require('./backend/routes/auth.routes');
 const publicRoutes = require('./backend/routes/public.routes');
 const macraRoutes = require('./backend/routes/macra.routes');
 const companyRoutes = require('./backend/routes/company.routes');
+const consumerRoutes = require('./backend/routes/consumer.routes');
+const aiRoutes = require('./backend/routes/ai.routes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -54,6 +56,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/public', publicRoutes);
 app.use('/api/macra', macraRoutes);
 app.use('/api/company', companyRoutes);
+app.use('/api/consumer', consumerRoutes);
+app.use('/api/ai', aiRoutes);
 
 app.get('/api/health', (req, res) => {
   let tables = [];
