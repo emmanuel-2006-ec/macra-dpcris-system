@@ -5,23 +5,51 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>MACRA Dashboard | DPCRIS</title>
   <link rel="stylesheet" href="/css/main.css"/>
+  <style>
+    .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+    .tab-btn { background:#e2e8f0; color:#0f172a; border:none; padding:8px 12px; border-radius:8px; cursor:pointer; font-weight:600; font-size:13px; }
+    .tab-btn.active { background:#0b5ed7; color:#fff; }
+    .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-bottom:18px; }
+    .stat-card { background:#fff; border:1px solid #cbd5e1; border-radius:10px; padding:12px; }
+    .stat-card .num { font-size:22px; font-weight:700; color:#0b5ed7; }
+    .stat-card .lbl { font-size:12px; color:#475569; text-transform:uppercase; }
+    .table-wrap { overflow-x:auto; }
+    .hidden { display:none; }
+  </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">DPCRIS <span>MACRA Portal</span></div>
     <nav>
       <a href="/index.html">Home</a>
+      <a href="/directory.html">Public Directory</a>
       <button id="logout-btn" class="btn danger">Logout</button>
     </nav>
   </header>
+
   <main class="container">
     <section class="card">
       <h2>MACRA Regulatory Dashboard</h2>
       <p>Signed in as <strong id="user-name">...</strong> (<span id="user-role"></span>)</p>
-      <p>Step 1 foundation is running. MACRA modules will be added in Step 2.</p>
+      <div id="stats-grid" class="stats-grid">Loading stats...</div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="operators">Operators & KPIs</button>
+        <button class="tab-btn" data-tab="licences">Licences & Renewals</button>
+        <button class="tab-btn" data-tab="compliance">Tariffs & Revenue</button>
+        <button class="tab-btn" data-tab="complaints">Complaints</button>
+        <button class="tab-btn" data-tab="risk">Risk, Alerts & Tests</button>
+        <button class="tab-btn" data-tab="parcels">Parcels</button>
+      </div>
+
+      <div id="tab-content" class="table-wrap">Loading...</div>
     </section>
   </main>
+
   <script src="/js/auth.js"></script>
-  <script>document.addEventListener('DOMContentLoaded', () => initProtectedPage('MACRA'));</script>
+  <script src="/js/macra.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => initProtectedPage('MACRA'));
+  </script>
 </body>
 </html>
