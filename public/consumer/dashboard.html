@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Consumer Dashboard | DPCRIS</title>
+  <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">DPCRIS <span>Consumer Portal</span></div>
+    <nav>
+      <a href="/index.html">Home</a>
+      <button id="logout-btn" class="btn danger">Logout</button>
+    </nav>
+  </header>
+  <main class="container">
+    <section class="card">
+      <h2>Consumer Dashboard</h2>
+      <p>Signed in as <strong id="user-name">...</strong> (<span id="user-role"></span>)</p>
+      <p>Step 1 foundation is running. Consumer complaint modules will be added in Step 2.</p>
+    </section>
+  </main>
+  <script src="/js/auth.js"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => initProtectedPage('CONSUMER'));</script>
+</body>
+</html>
