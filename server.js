@@ -9,6 +9,9 @@ const publicRoutes = require('./backend/routes/public.routes');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Required on Render / reverse proxies so secure cookies work properly
+app.set('trust proxy', 1);
+
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
@@ -18,7 +21,8 @@ app.use(cookieSession({
   maxAge: 7 * 24 * 60 * 60 * 1000,
   httpOnly: true,
   sameSite: 'lax',
-  secure: process.env.COOKIE_SECURE === 'true'
+  secure: process.env.COOKIE_SECURE === 'true',
+  proxy: true
 }));
 
 // Role protection for HTML pages
@@ -57,7 +61,13 @@ app.get('/api/health', (req, res) => {
   res.json({
     ok: true,
     tables: tables.length,
-    users: (() => { try { return db.prepare('SELECT COUNT(*) c FROM app_users').get().c; } catch { return 0; } })()
+    users: (() => {
+      try {
+        return db.prepare('SELECT COUNT(*) c FROM app_users').get().c;
+      } catch {
+        return 0;
+      }
+    })()
   });
 });
 
@@ -67,7 +77,9 @@ app.use('/capture-app', express.static(path.join(__dirname, 'capture-app')));
 function hasTable(name) {
   try {
     return !!db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name=?").get(name);
-  } catch { return false; }
+  } catch {
+    return false;
+  }
 }
 
 function initData() {
