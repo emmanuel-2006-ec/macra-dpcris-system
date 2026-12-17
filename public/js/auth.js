@@ -1,12 +1,20 @@
 async function api(path, options = {}) {
+  const headers = {
+    'Content-Type': 'application/json',
+    ...(options.headers || {})
+  };
   const res = await fetch(path, {
     credentials: 'same-origin',
-    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
-    ...options
+    ...options,
+    headers
   });
   let data = null;
-  try { data = await res.json(); } catch {}
-  if (!res.ok) throw new Error(data?.error || `Request failed (${res.status})`);
+  try {
+    data = await res.json();
+  } catch {}
+  if (!res.ok) {
+    throw new Error(data?.error || `Request failed (${res.status})`);
+  }
   return data;
 }
 
@@ -24,14 +32,27 @@ document.addEventListener('DOMContentLoaded', () => {
       e.preventDefault();
       const msg = document.getElementById('login-msg');
       msg.className = 'msg';
-      msg.textContent = '';
+      msg.textContent = 'Logging in...';
+
       try {
         const email = document.getElementById('email').value.trim();
         const password = document.getElementById('password').value;
+
         const data = await api('/api/auth/login', {
           method: 'POST',
           body: JSON.stringify({ email, password })
         });
+
+        // Verify session cookie was accepted by the browser
+        const me = await api('/api/auth/me');
+        if (!me.user) {
+          msg.className = 'msg error';
+          msg.textContent = 'Login worked, but session cookie was blocked. Try refreshing or clearing site cookies.';
+          return;
+        }
+
+        msg.className = 'msg ok';
+        msg.textContent = `Logged in as ${me.user.role}. Redirecting...`;
         window.location.href = data.redirect || ROLE_HOME[data.user.role] || '/index.html';
       } catch (err) {
         msg.className = 'msg error';
@@ -52,6 +73,7 @@ async function initProtectedPage(requiredRole) {
       window.location.href = ROLE_HOME[user.role] || '/login.html';
       return;
     }
+
     const nameEl = document.getElementById('user-name');
     const roleEl = document.getElementById('user-role');
     if (nameEl) nameEl.textContent = user.name;
@@ -60,7 +82,9 @@ async function initProtectedPage(requiredRole) {
     const logoutBtn = document.getElementById('logout-btn');
     if (logoutBtn) {
       logoutBtn.addEventListener('click', async () => {
-        await api('/api/auth/logout', { method: 'POST' });
+        try {
+          await api('/api/auth/logout', { method: 'POST' });
+        } catch {}
         window.location.href = '/login.html';
       });
     }
