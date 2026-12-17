@@ -11,6 +11,7 @@ const consumerRoutes = require('./backend/routes/consumer.routes');
 const aiRoutes = require('./backend/routes/ai.routes');
 const captureRoutes = require('./backend/routes/capture.routes');
 const integrationRoutes = require('./backend/routes/integration.routes');
+const rulesRoutes = require('./backend/routes/rules.routes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -62,6 +63,7 @@ app.use('/api/consumer', consumerRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/capture', captureRoutes);
 app.use('/api/integration', integrationRoutes);
+app.use('/api/rules', rulesRoutes);
 
 app.get('/api/health', (req, res) => {
   let tables = [];
