@@ -5,11 +5,11 @@ const cookieSession = require('cookie-session');
 const db = require('./database/db');
 const authRoutes = require('./backend/routes/auth.routes');
 const publicRoutes = require('./backend/routes/public.routes');
+const macraRoutes = require('./backend/routes/macra.routes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Required on Render / reverse proxies so secure cookies work properly
 app.set('trust proxy', 1);
 
 app.use(express.json({ limit: '10mb' }));
@@ -52,6 +52,7 @@ app.use((req, res, next) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/public', publicRoutes);
+app.use('/api/macra', macraRoutes);
 
 app.get('/api/health', (req, res) => {
   let tables = [];
