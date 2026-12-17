@@ -3,25 +3,93 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>Field Agent Capture | DPCRIS</title>
+  <title>Field Agent Offline Capture | DPCRIS</title>
   <link rel="stylesheet" href="/css/main.css"/>
+  <style>
+    .form-grid { display:grid; gap:10px; max-width:520px; }
+    .badge { display:inline-block; padding:6px 10px; border-radius:8px; font-weight:600; font-size:13px; margin-bottom:12px; }
+    .row2 { display:flex; gap:10px; flex-wrap:wrap; }
+    .row2 > div { flex:1; min-width:140px; }
+  </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">DPCRIS <span>Field Agent</span></div>
+    <div class="brand">DPCRIS <span>Layer 1 • Offline Capture</span></div>
     <nav>
       <a href="/index.html">Home</a>
+      <a href="/simulator.html">AI / USSD</a>
       <button id="logout-btn" class="btn danger">Logout</button>
     </nav>
   </header>
+
   <main class="container">
     <section class="card">
       <h2>Field Capture Agent</h2>
       <p>Signed in as <strong id="user-name">...</strong> (<span id="user-role"></span>)</p>
-      <p>Step 1 foundation is running. Offline capture & sync will be added in Step 2.</p>
+      <div id="net-status" class="badge">Checking network...</div>
+      <p>Pending offline records: <strong id="pending-count">0</strong></p>
+    </section>
+
+    <section class="card">
+      <h2>Register Parcel / Scan Event (Works Offline)</h2>
+      <div class="form-grid">
+        <label>Parcel / Barcode / Consignment No</label>
+        <input id="c-parcel" placeholder="e.g. P0001 or scan barcode"/>
+
+        <label>Status</label>
+        <select id="c-status">
+          <option value="Picked Up">Picked Up</option>
+          <option value="In Transit">In Transit</option>
+          <option value="Out for Delivery">Out for Delivery</option>
+          <option value="Collected">Collected</option>
+          <option value="Delayed">Delayed</option>
+          <option value="Lost">Lost</option>
+        </select>
+
+        <label>Current Location / Branch</label>
+        <input id="c-location" placeholder="e.g. Lilongwe Depot" value="Lilongwe"/>
+
+        <div class="row2">
+          <div>
+            <label>Sender Name</label>
+            <input id="c-sender" placeholder="Sender"/>
+          </div>
+          <div>
+            <label>Receiver Name</label>
+            <input id="c-receiver" placeholder="Receiver"/>
+          </div>
+        </div>
+
+        <label>Note / Remarks</label>
+        <input id="c-note" placeholder="Offline scan note"/>
+
+        <label>GPS Coordinates</label>
+        <div class="row2">
+          <div><input id="c-lat" placeholder="Latitude"/></div>
+          <div><input id="c-lng" placeholder="Longitude"/></div>
+          <div><button class="btn secondary" type="button" id="gps-btn">Get GPS</button></div>
+        </div>
+
+        <button class="btn" type="button" id="save-offline-btn">Save Offline Event</button>
+      </div>
+      <div id="save-msg" class="msg"></div>
+    </section>
+
+    <section class="card">
+      <h2>Offline Queue & Sync</h2>
+      <div class="row" style="margin-bottom:12px;">
+        <button class="btn" type="button" id="sync-now-btn">Sync Now</button>
+        <button class="btn secondary" type="button" id="clear-queue-btn">Clear Queue</button>
+      </div>
+      <div id="sync-msg" class="msg"></div>
+      <div id="queue-list" class="result"></div>
     </section>
   </main>
+
   <script src="/js/auth.js"></script>
-  <script>document.addEventListener('DOMContentLoaded', () => initProtectedPage('FIELD_AGENT'));</script>
+  <script src="/js/agent.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => initProtectedPage('FIELD_AGENT'));
+  </script>
 </body>
 </html>
