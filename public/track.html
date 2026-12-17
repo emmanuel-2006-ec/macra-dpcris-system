@@ -9,20 +9,52 @@
 <body>
   <header class="topbar">
     <div class="brand">DPCRIS <span>MACRA</span></div>
-    <nav><a href="/index.html">Home</a><a href="/directory.html">Directory</a></nav>
+    <nav>
+      <a href="/index.html">Home</a>
+      <a href="/directory.html">Directory</a>
+      <a href="/simulator.html">AI / USSD Simulator</a>
+    </nav>
   </header>
 
   <main class="container">
     <section class="card">
       <h2>Track Your Parcel</h2>
       <form id="track-form" class="row">
-        <input id="track-input" placeholder="Enter tracking number" required/>
+        <input id="track-input" placeholder="Enter tracking / parcel ID (e.g. P0001)" required/>
         <button class="btn" type="submit">Track</button>
       </form>
       <div id="track-result" class="result"></div>
     </section>
+
+    <section class="card">
+      <h2>Ask AI Assistant</h2>
+      <form id="ai-quick-form" class="row">
+        <input id="ai-quick-input" placeholder='Try: "Track P0001" or "operators"' required/>
+        <button class="btn" type="submit">Ask</button>
+      </form>
+      <div id="ai-quick-out" class="result"></div>
+    </section>
   </main>
 
   <script src="/js/public.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const f = document.getElementById('ai-quick-form');
+      if (!f) return;
+      f.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const q = document.getElementById('ai-quick-input').value.trim();
+        const out = document.getElementById('ai-quick-out');
+        out.textContent = 'Thinking...';
+        const res = await fetch('/api/ai/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: q })
+        });
+        const data = await res.json();
+        out.textContent = data.reply || '';
+      });
+    });
+  </script>
 </body>
 </html>
