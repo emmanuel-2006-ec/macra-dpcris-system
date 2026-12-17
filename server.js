@@ -9,6 +9,8 @@ const macraRoutes = require('./backend/routes/macra.routes');
 const companyRoutes = require('./backend/routes/company.routes');
 const consumerRoutes = require('./backend/routes/consumer.routes');
 const aiRoutes = require('./backend/routes/ai.routes');
+const captureRoutes = require('./backend/routes/capture.routes');
+const integrationRoutes = require('./backend/routes/integration.routes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -58,6 +60,8 @@ app.use('/api/macra', macraRoutes);
 app.use('/api/company', companyRoutes);
 app.use('/api/consumer', consumerRoutes);
 app.use('/api/ai', aiRoutes);
+app.use('/api/capture', captureRoutes);
+app.use('/api/integration', integrationRoutes);
 
 app.get('/api/health', (req, res) => {
   let tables = [];
