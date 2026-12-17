@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Login | DPCRIS</title>
+  <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">DPCRIS <span>MACRA</span></div>
+    <nav><a href="/index.html">Home</a></nav>
+  </header>
+
+  <main class="container">
+    <section class="card login-box">
+      <h2>Login to DPCRIS</h2>
+      <p>One login entrance. The system redirects you to your role dashboard.</p>
+      <form id="login-form">
+        <label>Email</label>
+        <input id="email" type="email" required placeholder="name@example.com"/>
+        <label style="display:block;margin-top:12px;">Password</label>
+        <input id="password" type="password" required placeholder="Password"/>
+        <button class="btn" type="submit" style="margin-top:16px;">Login</button>
+      </form>
+      <div id="login-msg" class="msg"></div>
+
+      <div class="demo-creds">
+        <strong>Demo Accounts:</strong><br/>
+        MACRA: <code>macra@macra.mw / macra123</code><br/>
+        Company: <code>operator@test.mw / operator123</code><br/>
+        Field Agent: <code>agent@test.mw / agent123</code><br/>
+        Consumer: <code>consumer@test.mw / consumer123</code>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/auth.js"></script>
+</body>
+</html>
