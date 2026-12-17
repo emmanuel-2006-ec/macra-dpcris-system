@@ -43,11 +43,45 @@ async function loadStats() {
   ).join('');
 }
 
+function renderRules(data) {
+  const pill = (status) => {
+    const st = String(status || '').toUpperCase();
+    if (st === 'PASS') return '<span class="pill-pass">PASS</span>';
+    if (st === 'CHECK') return '<span class="pill-check">CHECK</span>';
+    return '<span class="pill-ready">READY</span>';
+  };
+  const rows = (data.checks || []).map(c => `
+    <tr>
+      <td><strong>${esc(c.id)}</strong></td>
+      <td>${esc(c.name)}</td>
+      <td>${esc(c.expected)}</td>
+      <td>${esc(c.found)}</td>
+      <td>${pill(c.status)}</td>
+    </tr>
+  `).join('');
+
+  return `
+    <div class="card">
+      <h3>Automated Rules & Test Scenarios Verifier</h3>
+      <p><strong>${esc(data.passing)}</strong> of ${esc(data.scenarios_total)} scenarios verified against imported dummy data & live activity.</p>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Scenario</th><th>Expected Rule</th><th>Found</th><th>Status</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
 async function showTab(tab) {
   const box = document.getElementById('tab-content');
   box.innerHTML = 'Loading...';
   try {
-    if (tab === 'operators') {
+    if (tab === 'rules') {
+      const data = await fetchJSON('/api/rules/verify');
+      box.innerHTML = renderRules(data);
+    } else if (tab === 'operators') {
       if (!cache.operators) cache.operators = await fetchJSON('/api/macra/operators');
       const rows = cache.operators.map(o => ({
         operator_id: o.operator_id,
@@ -102,5 +136,5 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  showTab('operators');
+  showTab('rules');
 });
