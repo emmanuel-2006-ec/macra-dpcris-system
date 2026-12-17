@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>DPCRIS | MACRA</title>
+  <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">DPCRIS <span>MACRA</span></div>
+    <nav>
+      <a href="/login.html">Login</a>
+      <a href="/track.html">Track Parcel</a>
+      <a href="/directory.html">Licensed Couriers</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Digital Postal & Courier Regulatory Information System</h1>
+      <p>Track parcels, verify licensed couriers, and report issues across Malawi's postal and courier sector.</p>
+      <div class="actions">
+        <a class="btn" href="/login.html">Login to Portal</a>
+        <a class="btn secondary" href="/track.html">Track a Parcel</a>
+        <a class="btn secondary" href="/directory.html">Licensed Directory</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Quick Parcel Tracking</h2>
+      <form id="quick-track-form" class="row">
+        <input id="quick-track-input" placeholder="Enter tracking / consignment number" required/>
+        <button class="btn" type="submit">Track</button>
+      </form>
+      <div id="quick-track-result" class="result"></div>
+    </section>
+  </main>
+
+  <script src="/js/public.js"></script>
+</body>
+</html>
